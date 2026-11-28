@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (! app()->runningInConsole()) {
+            $host = request()->getHost();
+            $isLocalHost = in_array($host, ['127.0.0.1', 'localhost'], true);
+
+            if (request()->header('x-forwarded-proto') === 'https' || ! $isLocalHost) {
+                URL::forceScheme('https');
+            }
+        }
     }
 }
