@@ -49,19 +49,46 @@
         </div>
     </section>
 
-    {{-- 2. CATEGORÍAS DESTACADAS (GSAP Scroll Reveal) --}}
-    <section id="categorias" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="categories-heading">
-        <div class="mb-10 flex items-end justify-between">
+    {{-- 2. CATEGORÍAS DESTACADAS (Compacta/Desplegable en móvil, Grilla GSAP en tablet/desktop) --}}
+    <section id="categorias" x-data="{ openCats: false }" class="mx-auto max-w-7xl px-4 py-10 sm:py-16 sm:px-6 lg:px-8" aria-labelledby="categories-heading">
+        <div class="mb-6 flex items-end justify-between sm:mb-10">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-widest text-amber-400">Especialistas en 2 Ruedas</p>
-                <h2 id="categories-heading" class="mt-2 font-display text-3xl font-extrabold uppercase tracking-wide text-white sm:text-4xl">
+                <h2 id="categories-heading" class="mt-1.5 font-display text-3xl font-extrabold uppercase tracking-wide text-white sm:mt-2 sm:text-4xl">
                     Categorías <span class="gold-metallic-text">Destacadas</span>
                 </h2>
             </div>
-            <a href="#catalogo" class="text-xs font-semibold uppercase tracking-wider text-chrome-400 hover:text-amber-300">Ver todo &rarr;</a>
+            <a href="#catalogo" class="hidden sm:inline text-xs font-semibold uppercase tracking-wider text-chrome-400 hover:text-amber-300">Ver todo &rarr;</a>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {{-- Lista desplegable compacta en móvil (< 640px) --}}
+        <div class="sm:hidden">
+            <button
+                type="button"
+                x-on:click="openCats = !openCats"
+                x-bind:aria-expanded="openCats.toString()"
+                class="chrome-surface flex min-h-[46px] w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+                <span>Explorar {{ count($categories) }} Categorías de Repuestos</span>
+                <span class="text-xs font-semibold text-amber-300" x-text="openCats ? 'Ocultar ▲' : 'Desplegar ▼'"></span>
+            </button>
+
+            <div x-show="openCats" x-transition class="mt-2.5 space-y-2" style="display: none;">
+                @foreach($categories as $category)
+                    <a
+                        href="#catalogo"
+                        x-on:click="openCats = false; $dispatch('select-category', { categoryId: {{ $category['id'] }} })"
+                        class="chrome-surface flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-white hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    >
+                        <span>{{ $category['name'] }}</span>
+                        <span class="text-xs text-amber-400">Ver &rarr;</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Grilla completa en Tablet y Desktop --}}
+        <div class="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
             @foreach($categories as $category)
                 <a
                     href="#catalogo"
