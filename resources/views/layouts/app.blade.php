@@ -18,7 +18,7 @@
     <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-obsidian" aria-hidden="true">
         <video
             id="hero-bg-video"
-            class="h-full w-full scale-110 object-cover object-center opacity-85 will-change-transform"
+            class="h-full w-full scale-110 object-cover object-[74%_center] sm:object-[68%_center] lg:object-center opacity-85 will-change-transform"
             autoplay
             loop
             muted
