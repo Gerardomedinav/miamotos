@@ -74,6 +74,7 @@ function initHeroSparkles() {
 
         const w = window.innerWidth;
         const h = window.innerHeight;
+        const scrollOffset = prefersReducedMotion() ? 0 : (window.scrollY * 0.14);
         ctx.clearRect(0, 0, w, h);
 
         for (const p of particles) {
@@ -86,7 +87,7 @@ function initHeroSparkles() {
             if (p.x > 1.02) p.x = -0.02;
 
             let px = p.x * w;
-            let py = p.y * h;
+            let py = ((p.y * h - scrollOffset * (0.5 + p.r * 0.35)) % h + h) % h;
 
             const dx = px - pointer.x;
             const dy = py - pointer.y;
@@ -172,6 +173,52 @@ function initHeroSparkles() {
 
 function initGsapReveals() {
     if (prefersReducedMotion()) return;
+
+    const bgVideo = document.getElementById('hero-bg-video');
+    const nebula = document.getElementById('parallax-nebula');
+    const heroContent = document.getElementById('hero-content');
+    const heroSection = document.getElementById('hero-section');
+
+    if (bgVideo) {
+        gsap.to(bgVideo, {
+            yPercent: -6,
+            scale: 1.14,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: document.body,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.6,
+            },
+        });
+    }
+
+    if (nebula) {
+        gsap.to(nebula, {
+            yPercent: -12,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: document.body,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.8,
+            },
+        });
+    }
+
+    if (heroContent && heroSection) {
+        gsap.to(heroContent, {
+            y: -48,
+            opacity: 0.25,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: heroSection,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.4,
+            },
+        });
+    }
 
     gsap.utils.toArray('.gsap-reveal').forEach((el, idx) => {
         gsap.from(el, {

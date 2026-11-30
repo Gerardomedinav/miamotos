@@ -2,33 +2,33 @@
 
 @section('content')
     {{-- 1. HERO SECTION CINEMÁTICO (Transparente sobre la bailarina cósmica de fondo) --}}
-    <section id="hero-section" class="relative flex min-h-[88vh] items-center overflow-hidden">
-        <div class="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <section id="hero-section" class="relative flex min-h-[82dvh] sm:min-h-[88dvh] items-center overflow-hidden">
+        <div id="hero-content" class="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 will-change-transform">
             <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2.5 rounded-full border border-amber-400/40 bg-black/60 px-4 py-1.5 text-xs font-semibold text-amber-300 backdrop-blur-md">
-                    <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-                    +18.4K seguidores en Instagram • @mia_motorepuestos.23
+                <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-black/60 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-300 backdrop-blur-md">
+                    <span class="h-2 w-2 shrink-0 rounded-full bg-amber-400"></span>
+                    <span>+18.4K seguidores en Instagram • @mia_motorepuestos.23</span>
                 </div>
 
-                <h1 class="mt-6 font-display italic font-extrabold uppercase leading-[0.9] tracking-tight sm:text-7xl lg:text-8xl text-5xl">
+                <h1 class="mt-5 font-display italic font-extrabold uppercase leading-[0.9] tracking-tight text-5xl sm:text-7xl lg:text-8xl">
                     <span class="block mia-brand-title">Mia Moto</span>
                     <span class="block mia-brand-subtitle">Repuestos</span>
                 </h1>
 
-                <p class="mt-5 text-base leading-relaxed text-chrome-200 sm:text-lg">
+                <p class="mt-4 text-sm leading-relaxed text-chrome-200 sm:mt-5 sm:text-lg">
                     Potencia, precisión y stock real para tu moto. Venta <strong class="text-white">Mayorista y Minorista</strong> con los mejores precios del mercado, de <strong class="text-amber-300">Lunes a Domingo de 7:30 a 21:00 hs</strong>.
                 </p>
 
-                <div class="mt-8 flex flex-wrap items-center gap-4">
+                <div class="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                     <a href="#catalogo"
-                       class="inline-flex items-center justify-center rounded-xl gold-metallic-gradient px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider text-black shadow-xl shadow-amber-500/25 hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                       class="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl gold-metallic-gradient px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider text-black shadow-xl shadow-amber-500/25 hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:w-auto">
                         Explorar Catálogo
                     </a>
 
                     <a href="https://wa.me/5493704825728?text={{ rawurlencode('Hola Mia Motorepuestos! Quiero consultar por un repuesto.') }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-6 py-3.5 text-sm font-bold text-emerald-200 backdrop-blur-md hover:bg-emerald-500/25 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                       class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-6 py-3.5 text-sm font-bold text-emerald-200 backdrop-blur-md hover:bg-emerald-500/25 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:w-auto">
                         Pedir por WhatsApp
                     </a>
                 </div>

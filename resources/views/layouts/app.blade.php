@@ -13,12 +13,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="relative bg-obsidian text-chrome-200 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body class="relative overflow-x-hidden bg-obsidian text-chrome-200 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
     {{-- Fondo Cósmico Fijo Detrás de Toda la Página (Silueta de Bailarina Árabe en Destellos de Estrellas) --}}
     <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-obsidian" aria-hidden="true">
         <video
             id="hero-bg-video"
-            class="h-full w-full object-cover object-center opacity-85"
+            class="h-full w-full scale-110 object-cover object-center opacity-85 will-change-transform"
             autoplay
             loop
             muted
@@ -28,7 +28,7 @@
         >
             <source src="{{ asset('media/mia-hero.webm') }}" type="video/webm">
         </video>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_68%_45%,rgba(126,34,206,0.18),transparent_58%)]"></div>
+        <div id="parallax-nebula" class="absolute -inset-10 bg-[radial-gradient(circle_at_68%_45%,rgba(126,34,206,0.22),transparent_58%)] will-change-transform"></div>
         <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-[#050507]/85"></div>
         <canvas id="magic-sparkles-canvas" class="absolute inset-0 h-full w-full"></canvas>
     </div>

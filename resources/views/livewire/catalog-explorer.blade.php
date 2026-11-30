@@ -68,9 +68,22 @@
         </div>
     </div>
 
-    <div class="grid gap-8 lg:grid-cols-12">
+    <div class="grid gap-8 lg:grid-cols-12" x-data="{ showFilters: false }">
+        {{-- Botón Filtros en Móvil/Tablet --}}
+        <div class="lg:hidden">
+            <button
+                type="button"
+                x-on:click="showFilters = !showFilters"
+                x-bind:aria-expanded="showFilters.toString()"
+                class="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-700/80 bg-carbon px-4 py-2.5 text-sm font-semibold text-white hover:border-amber-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+                <span>Filtros de Categoría, Calidad y Precio</span>
+                <span class="text-xs text-amber-300" x-text="showFilters ? 'Ocultar ▲' : 'Mostrar ▼'"></span>
+            </button>
+        </div>
+
         {{-- Filtros Laterales --}}
-        <aside class="lg:col-span-3" aria-label="Filtros de catálogo">
+        <aside class="lg:col-span-3" x-bind:class="showFilters ? 'block' : 'hidden lg:block'" aria-label="Filtros de catálogo">
             <div class="chrome-surface space-y-6 rounded-2xl p-5">
                 <div>
                     <h3 class="font-display text-lg font-bold uppercase tracking-wider text-white">Categoría</h3>

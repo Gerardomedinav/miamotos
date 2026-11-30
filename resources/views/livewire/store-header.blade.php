@@ -49,19 +49,19 @@
         </div>
 
         {{-- Switch Minorista / Mayorista + Carrito --}}
-        <div class="order-2 flex items-center gap-3 md:order-3">
+        <div class="order-2 flex items-center gap-2 sm:gap-3 md:order-3">
             <div role="group" aria-label="Modo de precios" class="inline-flex rounded-xl border border-zinc-700/70 bg-carbon p-1">
                 <button
                     type="button"
                     wire:click="togglePricingMode('minorista')"
-                    class="rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {{ $pricingMode === 'minorista' ? 'bg-zinc-200 text-black shadow' : 'text-chrome-400 hover:text-white' }}"
+                    class="min-h-[36px] rounded-lg px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {{ $pricingMode === 'minorista' ? 'bg-zinc-200 text-black shadow' : 'text-chrome-400 hover:text-white' }}"
                 >
                     Minorista
                 </button>
                 <button
                     type="button"
                     wire:click="togglePricingMode('mayorista')"
-                    class="rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {{ $pricingMode === 'mayorista' ? 'gold-metallic-gradient text-black shadow shadow-amber-500/20' : 'text-chrome-400 hover:text-amber-300' }}"
+                    class="min-h-[36px] rounded-lg px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 {{ $pricingMode === 'mayorista' ? 'gold-metallic-gradient text-black shadow shadow-amber-500/20' : 'text-chrome-400 hover:text-amber-300' }}"
                 >
                     Mayorista
                 </button>
@@ -71,7 +71,7 @@
                 type="button"
                 wire:click="$dispatch('open-cart')"
                 aria-label="Abrir carrito de compras ({{ $cartCount }} productos)"
-                class="relative inline-flex items-center gap-2 rounded-xl border border-zinc-700/80 bg-carbon px-3.5 py-2 text-sm font-semibold text-white hover:border-amber-400/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                class="relative inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-zinc-700/80 bg-carbon px-3 sm:px-3.5 py-2 text-sm font-semibold text-white hover:border-amber-400/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
                 <svg class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
