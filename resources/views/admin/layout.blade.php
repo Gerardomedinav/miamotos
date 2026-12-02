@@ -20,6 +20,7 @@
                     <a href="{{ route('admin.dashboard') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Métricas</a>
                     <a href="{{ route('admin.products.index') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.products.*') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Catálogo</a>
                     <a href="{{ route('admin.orders.index') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.orders.*') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Pedidos</a>
+                    <a href="{{ route('admin.agent-audit') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.agent-audit') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Auditoría IA</a>
                     <a href="{{ route('home') }}" target="_blank" class="text-zinc-500 hover:text-white">Ver tienda &nearr;</a>
                 </nav>
             </div>

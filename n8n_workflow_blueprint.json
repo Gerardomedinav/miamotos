@@ -1,0 +1,91 @@
+{
+  "name": "Mia Motorepuestos - Agente WhatsApp YCloud 24/7",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ycloud-whatsapp-inbound",
+        "responseMode": "onReceived"
+      },
+      "id": "ycloud-webhook-in",
+      "name": "YCloud Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.MIA_BASE_URL}}/api/v1/products/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "q", "value": "={{$json.whatsappInboundMessage.text.body}}" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.MIA_API_KEY}}" },
+            { "name": "X-Customer-Phone", "value": "={{$json.whatsappInboundMessage.from}}" }
+          ]
+        }
+      },
+      "id": "mia-search-api",
+      "name": "Buscar Repuesto en Mia API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MIA_BASE_URL}}/api/v1/quotes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.MIA_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"pricing_mode\":\"minorista\",\"items\":[{\"sku\":$json.data[0].sku,\"quantity\":1}]}"
+      },
+      "id": "mia-quote-api",
+      "name": "Generar Cotizacion Rapida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{$env.YCLOUD_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"from\":\"{{$env.YCLOUD_WHATSAPP_NUMBER}}\",\"to\":\"={{$('YCloud Inbound Webhook').item.json.whatsappInboundMessage.from}}\",\"type\":\"text\",\"text\":{\"body\":\"Cotización Mia Motorepuestos \" + $json.quote_number + \": Total $\" + $json.total}}"
+      },
+      "id": "ycloud-send-reply",
+      "name": "Responder por YCloud",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [980, 300]
+    }
+  ],
+  "connections": {
+    "YCloud Inbound Webhook": {
+      "main": [[{ "node": "Buscar Repuesto en Mia API", "type": "main", "index": 0 }]]
+    },
+    "Buscar Repuesto en Mia API": {
+      "main": [[{ "node": "Generar Cotizacion Rapida", "type": "main", "index": 0 }]]
+    },
+    "Generar Cotizacion Rapida": {
+      "main": [[{ "node": "Responder por YCloud", "type": "main", "index": 0 }]]
+    }
+  }
+}

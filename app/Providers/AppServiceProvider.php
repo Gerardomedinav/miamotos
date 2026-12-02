@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('api_v1', function (Request $request) {
+            return Limit::perMinute(60)->by($request->bearerToken() ?: $request->ip());
+        });
+
         if (! app()->runningInConsole()) {
             $host = request()->getHost();
             $isLocalHost = in_array($host, ['127.0.0.1', 'localhost'], true);

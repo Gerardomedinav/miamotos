@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'mia_api' => [
+        'key' => env('MIA_API_KEY'),
+    ],
+
+    'ycloud' => [
+        'api_key' => env('YCLOUD_API_KEY'),
+        'webhook_secret' => env('YCLOUD_WEBHOOK_SECRET'),
+    ],
+
 ];
