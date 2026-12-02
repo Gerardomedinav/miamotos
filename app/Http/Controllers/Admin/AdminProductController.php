@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\QuickUpdateProductRequest;
+use App\Http\Requests\Admin\StoreProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -30,23 +32,11 @@ class AdminProductController extends Controller
         return view('admin.products.index', compact('products', 'categories', 'search'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreProductRequest $request): RedirectResponse
     {
         Gate::authorize('create', Product::class);
 
-        $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
-            'oem_code' => ['nullable', 'string', 'max:80'],
-            'name' => ['required', 'string', 'max:160'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'quality' => ['required', 'in:original,alternativo'],
-            'retail_price' => ['required', 'numeric', 'min:0'],
-            'wholesale_price' => ['required', 'numeric', 'min:0'],
-            'wholesale_min_qty' => ['required', 'integer', 'min:1'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $validated = $request->validated();
 
         $imagePath = null;
         if ($request->hasFile('image')) {
@@ -75,16 +65,11 @@ class AdminProductController extends Controller
         return back()->with('status', 'Repuesto creado correctamente.');
     }
 
-    public function quickUpdate(Request $request, Product $product): RedirectResponse
+    public function quickUpdate(QuickUpdateProductRequest $request, Product $product): RedirectResponse
     {
         Gate::authorize('update', $product);
 
-        $validated = $request->validate([
-            'retail_price' => ['required', 'numeric', 'min:0'],
-            'wholesale_price' => ['required', 'numeric', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $product->update([
             'retail_price' => $validated['retail_price'],
@@ -92,6 +77,8 @@ class AdminProductController extends Controller
             'stock' => $validated['stock'],
             'is_active' => $request->boolean('is_active', true),
         ]);
+
+        Cache::forget('seo:sitemap');
 
         return back()->with('status', "Stock y precios actualizados para {$product->sku}.");
     }

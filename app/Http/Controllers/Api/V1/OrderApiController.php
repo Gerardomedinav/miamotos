@@ -1,33 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\BuildWhatsAppOrderMessageAction;
 use App\Actions\CalculatePriceAction;
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreOrderRequest;
+use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 class OrderApiController extends Controller
 {
-    public function store(Request $request, CalculatePriceAction $priceAction): JsonResponse
+    public function store(StoreOrderRequest $request, CalculatePriceAction $priceAction): JsonResponse
     {
-        $validated = $request->validate([
-            'idempotency_key' => ['required', 'string', 'max:64'],
-            'pricing_mode' => ['required', 'in:minorista,mayorista'],
-            'customer_name' => ['nullable', 'string', 'max:120'],
-            'customer_phone' => ['nullable', 'string', 'max:40'],
-            'whatsapp_line' => ['nullable', 'in:line1,line2'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'items' => ['required', 'array', 'min:1', 'max:30'],
-            'items.*.sku' => ['required', 'string', 'max:64'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
-        ]);
+        $validated = $request->validated();
 
         $existing = Order::with('items')
             ->where('idempotency_key', $validated['idempotency_key'])
@@ -36,19 +30,22 @@ class OrderApiController extends Controller
         if ($existing) {
             return response()->json([
                 'idempotent_replay' => true,
-                'data' => $this->formatOrder($existing),
+                'data' => (new OrderResource($existing))->resolve($request),
             ], 200);
         }
 
         try {
-            $order = DB::transaction(function () use ($validated, $priceAction) {
-                $skus = collect($validated['items'])->pluck('sku')->map(fn ($s) => strtoupper(trim($s)))->all();
+            $order = DB::transaction(function () use ($validated, $priceAction): Order {
+                $skus = collect($validated['items'])
+                    ->pluck('sku')
+                    ->map(fn (string $s): string => strtoupper(trim($s)))
+                    ->all();
 
                 $products = Product::active()
-                    ->whereIn(DB::raw('UPPER(sku)'), $skus)
+                    ->whereIn('sku', $skus)
                     ->lockForUpdate()
                     ->get()
-                    ->keyBy(fn (Product $p) => strtoupper($p->sku));
+                    ->keyBy('sku');
 
                 $itemsData = [];
                 $subtotal = 0.0;
@@ -97,7 +94,7 @@ class OrderApiController extends Controller
                     'tax_rate' => $taxRate,
                     'tax_amount' => $taxAmount,
                     'total' => $total,
-                    'status' => 'Nuevo',
+                    'status' => OrderStatus::New->value,
                     'notes' => $validated['notes'] ?? null,
                 ]);
 
@@ -113,30 +110,7 @@ class OrderApiController extends Controller
 
         return response()->json([
             'idempotent_replay' => false,
-            'data' => $this->formatOrder($order),
+            'data' => (new OrderResource($order))->resolve($request),
         ], 201);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formatOrder(Order $order): array
-    {
-        return [
-            'order_number' => $order->order_number,
-            'idempotency_key' => $order->idempotency_key,
-            'status' => $order->status,
-            'pricing_mode' => $order->pricing_mode,
-            'subtotal' => (float) $order->subtotal,
-            'tax_amount' => (float) $order->tax_amount,
-            'total' => (float) $order->total,
-            'items' => $order->items->map(fn ($i) => [
-                'sku' => $i->sku,
-                'name' => $i->product_name,
-                'quantity' => $i->quantity,
-                'unit_price' => (float) $i->unit_price,
-                'line_total' => (float) $i->line_total,
-            ])->all(),
-        ];
     }
 }

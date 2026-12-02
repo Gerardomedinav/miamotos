@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ProductResource;
 use App\Models\AgentQueryLog;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +29,7 @@ class ProductApiController extends Controller
         $query = Product::active()->with(['category', 'bikeModels.brand']);
 
         if ($moto !== '') {
-            $motoTokens = array_filter(preg_split('/\s+/', Str::ascii(Str::lower($moto))));
+            $motoTokens = array_filter(preg_split('/\s+/', Str::ascii(Str::lower($moto))) ?: []);
             $query->whereHas('bikeModels', function ($bm) use ($motoTokens) {
                 $bm->where(function ($inner) use ($motoTokens) {
                     foreach ($motoTokens as $token) {
@@ -39,82 +42,41 @@ class ProductApiController extends Controller
             });
         }
 
-        $candidates = $query->get();
+        $candidates = $query->orderByDesc('is_featured')->limit(250)->get();
 
-        if ($q !== '') {
-            $normQ = Str::ascii(Str::lower($q));
-            $tokens = array_values(array_filter(preg_split('/\s+/', $normQ)));
-
-            $scored = $candidates->map(function (Product $product) use ($normQ, $tokens) {
-                $haystack = Str::ascii(Str::lower(
-                    $product->name.' '.$product->sku.' '.$product->oem_code.' '.$product->description.' '.
-                    $product->bikeModels->map(fn ($m) => $m->brand->name.' '.$m->name.' '.$m->displacement_cc)->implode(' ')
-                ));
-
-                $titleHaystack = Str::ascii(Str::lower($product->name.' '.$product->sku.' '.$product->oem_code));
-
-                $score = 0;
-                if (str_contains($titleHaystack, $normQ)) {
-                    $score += 150;
-                } elseif (str_contains($haystack, $normQ)) {
-                    $score += 100;
-                }
-
-                $words = array_values(array_unique(preg_split('/[\s\-_\/]+/', $haystack)));
-                foreach ($tokens as $token) {
-                    if (str_contains($haystack, $token)) {
-                        $score += 30;
-
-                        continue;
-                    }
-                    // Typo tolerance via Levenshtein distance <= 2
-                    foreach ($words as $word) {
-                        if (strlen($token) >= 3 && strlen($word) >= 3 && levenshtein($token, $word) <= 2) {
-                            $score += 15;
-                            break;
-                        }
-                    }
-                }
-
-                return ['product' => $product, 'score' => $score];
-            })
-                ->filter(fn (array $row) => $row['score'] > 0)
-                ->sortByDesc('score')
-                ->take($limit)
-                ->pluck('product')
-                ->values();
-        } else {
-            $scored = $candidates->take($limit)->values();
-        }
+        $scored = $q !== ''
+            ? $this->rankCandidates($candidates, $q, $limit)
+            : $candidates->take($limit)->values();
 
         if ($scored->isNotEmpty()) {
             Product::whereIn('id', $scored->pluck('id'))->increment('search_hits');
         }
 
-        $outOfStock = $scored->isEmpty() || $scored->every(fn (Product $p) => $p->stock < 1);
+        $outOfStock = $scored->isEmpty() || $scored->every(fn (Product $p): bool => $p->stock < 1);
+        $rawPhone = trim((string) $request->header('X-Customer-Phone', ''));
 
         AgentQueryLog::create([
-            'query' => $q !== '' ? $q : ($moto !== '' ? $moto : '[all]'),
-            'moto' => $moto !== '' ? $moto : null,
+            'query' => mb_substr($q !== '' ? $q : ($moto !== '' ? $moto : '[all]'), 0, 160),
+            'moto' => $moto !== '' ? mb_substr($moto, 0, 120) : null,
             'results_count' => $scored->count(),
             'out_of_stock_hit' => $outOfStock,
             'source' => 'api_search',
-            'customer_phone' => $request->header('X-Customer-Phone'),
+            'customer_phone' => $rawPhone !== '' ? mb_substr($rawPhone, 0, 40) : null,
         ]);
 
         return response()->json([
             'query' => $q,
             'moto' => $moto,
             'count' => $scored->count(),
-            'data' => $scored->map(fn (Product $p) => $this->formatProduct($p))->all(),
+            'data' => ProductResource::collection($scored)->resolve($request),
         ]);
     }
 
-    public function show(string $sku): JsonResponse
+    public function show(Request $request, string $sku): JsonResponse
     {
         $product = Product::active()
             ->with(['category', 'bikeModels.brand'])
-            ->whereRaw('UPPER(sku) = ?', [strtoupper(trim($sku))])
+            ->where('sku', strtoupper(trim($sku)))
             ->first();
 
         if (! $product) {
@@ -122,32 +84,50 @@ class ProductApiController extends Controller
         }
 
         return response()->json([
-            'data' => $this->formatProduct($product),
+            'data' => (new ProductResource($product))->resolve($request),
         ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function formatProduct(Product $product): array
+    private function rankCandidates($candidates, string $q, int $limit)
     {
-        return [
-            'sku' => $product->sku,
-            'oem_code' => $product->oem_code,
-            'name' => $product->name,
-            'category' => $product->category?->name,
-            'quality' => $product->quality,
-            'retail_price' => (float) $product->retail_price,
-            'wholesale_price' => (float) $product->wholesale_price,
-            'wholesale_min_qty' => $product->wholesale_min_qty,
-            'stock' => $product->stock,
-            'in_stock' => $product->stock > 0,
-            'url' => route('products.show', $product->slug),
-            'compatibilities' => $product->bikeModels->map(fn ($m) => [
-                'brand' => $m->brand->name,
-                'model' => $m->name,
-                'displacement_cc' => $m->displacement_cc,
-            ])->all(),
-        ];
+        $normQ = Str::ascii(Str::lower($q));
+        $tokens = array_values(array_filter(preg_split('/\s+/', $normQ) ?: []));
+
+        return $candidates->map(function (Product $product) use ($normQ, $tokens): array {
+            $titleHaystack = Str::ascii(Str::lower($product->name.' '.$product->sku.' '.$product->oem_code));
+            $haystack = Str::ascii(Str::lower(
+                $titleHaystack.' '.$product->description.' '.
+                $product->bikeModels->map(fn ($m): string => $m->brand->name.' '.$m->name.' '.$m->displacement_cc)->implode(' ')
+            ));
+
+            $score = 0;
+            if (str_contains($titleHaystack, $normQ)) {
+                $score += 150;
+            } elseif (str_contains($haystack, $normQ)) {
+                $score += 100;
+            }
+
+            $words = array_values(array_unique(preg_split('/[\s\-_\/]+/', $haystack) ?: []));
+            foreach ($tokens as $token) {
+                if (str_contains($haystack, $token)) {
+                    $score += 30;
+
+                    continue;
+                }
+                foreach ($words as $word) {
+                    if (strlen($token) >= 3 && strlen($word) >= 3 && levenshtein($token, $word) <= 2) {
+                        $score += 15;
+                        break;
+                    }
+                }
+            }
+
+            return ['product' => $product, 'score' => $score];
+        })
+            ->filter(fn (array $row): bool => $row['score'] > 0)
+            ->sortByDesc('score')
+            ->take($limit)
+            ->pluck('product')
+            ->values();
     }
 }

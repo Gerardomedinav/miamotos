@@ -1,32 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\CalculatePriceAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreQuoteRequest;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class QuoteApiController extends Controller
 {
-    public function store(Request $request, CalculatePriceAction $priceAction): JsonResponse
+    public function store(StoreQuoteRequest $request, CalculatePriceAction $priceAction): JsonResponse
     {
-        $validated = $request->validate([
-            'pricing_mode' => ['required', 'in:minorista,mayorista'],
-            'customer_name' => ['nullable', 'string', 'max:120'],
-            'items' => ['required', 'array', 'min:1', 'max:30'],
-            'items.*.sku' => ['required', 'string', 'max:64'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
-        ]);
+        $validated = $request->validated();
 
-        $skus = collect($validated['items'])->pluck('sku')->map(fn ($s) => strtoupper(trim($s)))->all();
+        $skus = collect($validated['items'])
+            ->pluck('sku')
+            ->map(fn (string $s): string => strtoupper(trim($s)))
+            ->all();
+
         $products = Product::active()
-            ->whereIn(DB::raw('UPPER(sku)'), $skus)
+            ->whereIn('sku', $skus)
             ->get()
-            ->keyBy(fn (Product $p) => strtoupper($p->sku));
+            ->keyBy('sku');
 
         $lines = [];
         $subtotal = 0.0;

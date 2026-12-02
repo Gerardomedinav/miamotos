@@ -79,31 +79,50 @@
                                     <span class="font-bold text-amber-400">{{ $product->sku }}</span>
                                     <p class="text-white font-medium">{{ $product->name }}</p>
                                 </td>
-                                <form method="POST" action="{{ route('admin.products.quick', $product) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <td class="py-3 px-2">
-                                        <input type="number" step="0.01" name="retail_price" value="{{ $product->retail_price }}" class="w-24 rounded-lg border border-zinc-700 bg-obsidian px-2 py-1 text-white">
-                                    </td>
-                                    <td class="py-3 px-2">
-                                        <input type="number" step="0.01" name="wholesale_price" value="{{ $product->wholesale_price }}" class="w-24 rounded-lg border border-zinc-700 bg-obsidian px-2 py-1 text-white">
-                                    </td>
-                                    <td class="py-3 px-2">
-                                        <input type="number" name="stock" value="{{ $product->stock }}" class="w-16 rounded-lg border border-zinc-700 bg-obsidian px-2 py-1 text-white">
-                                    </td>
-                                    <td class="py-3 px-2 flex gap-1.5">
-                                        <button type="submit" class="rounded-lg bg-amber-400 px-2.5 py-1 font-bold text-black">Guardar</button>
-                                </form>
-                                        <form method="POST" action="{{ route('admin.products.destroy', $product) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="rounded-lg border border-rose-500/40 px-2 py-1 text-rose-300">X</button>
-                                        </form>
-                                    </td>
+                                <td class="py-3 px-2">
+                                    <input form="quick-form-{{ $product->id }}" type="number" step="0.01" name="retail_price" value="{{ $product->retail_price }}"
+                                           aria-label="Precio minorista de {{ $product->name }}"
+                                           class="w-24 rounded-lg border border-zinc-700 bg-obsidian px-2 py-1 text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40">
+                                </td>
+                                <td class="py-3 px-2">
+                                    <input form="quick-form-{{ $product->id }}" type="number" step="0.01" name="wholesale_price" value="{{ $product->wholesale_price }}"
+                                           aria-label="Precio mayorista de {{ $product->name }}"
+                                           class="w-24 rounded-lg border border-zinc-700 bg-obsidian px-2 py-1 text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40">
+                                </td>
+                                <td class="py-3 px-2">
+                                    <input form="quick-form-{{ $product->id }}" type="number" name="stock" value="{{ $product->stock }}"
+                                           aria-label="Stock de {{ $product->name }}"
+                                           class="w-16 rounded-lg border border-zinc-700 bg-obsidian px-2 py-1 text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40">
+                                </td>
+                                <td class="py-3 px-2">
+                                    <div class="flex gap-1.5">
+                                        <button form="quick-form-{{ $product->id }}" type="submit"
+                                                aria-label="Guardar cambios de {{ $product->name }}"
+                                                class="min-h-[34px] rounded-lg bg-amber-400 px-2.5 py-1 font-bold text-black hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                                            Guardar
+                                        </button>
+                                        <button form="delete-form-{{ $product->id }}" type="submit"
+                                                aria-label="Eliminar {{ $product->name }}"
+                                                class="min-h-[34px] rounded-lg border border-rose-500/40 px-2.5 py-1 text-rose-300 hover:bg-rose-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400">
+                                            X
+                                        </button>
+                                    </div>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
+
+                @foreach($products as $product)
+                    <form id="quick-form-{{ $product->id }}" method="POST" action="{{ route('admin.products.quick', $product) }}" class="hidden">
+                        @csrf
+                        @method('PATCH')
+                    </form>
+                    <form id="delete-form-{{ $product->id }}" method="POST" action="{{ route('admin.products.destroy', $product) }}" class="hidden">
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endforeach
                 <div class="mt-4">{{ $products->links() }}</div>
             </div>
         </div>

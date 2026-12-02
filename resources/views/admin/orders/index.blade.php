@@ -40,17 +40,17 @@
                     @csrf
                     @method('PATCH')
                     <div class="sm:col-span-3">
-                        <label class="block text-[11px] uppercase text-chrome-400">Estado</label>
-                        <select name="status" class="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-xs text-white">
+                        <label for="order-status-{{ $order->id }}" class="block text-[11px] uppercase text-chrome-400">Estado</label>
+                        <select id="order-status-{{ $order->id }}" name="status" class="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40">
                             @foreach($statuses as $key => $label)
                                 <option value="{{ $key }}" @selected($order->status === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="sm:col-span-7">
-                        <label class="block text-[11px] uppercase text-amber-400">Notas Internas (Solo Admin — No visible al cliente)</label>
-                        <input type="text" name="internal_notes" value="{{ $order->internal_notes }}" placeholder="Ej: Seña recibida, retirar en mostrador..."
-                               class="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-xs text-white">
+                        <label for="order-notes-{{ $order->id }}" class="block text-[11px] uppercase text-amber-400">Notas Internas (Solo Admin — No visible al cliente)</label>
+                        <input id="order-notes-{{ $order->id }}" type="text" name="internal_notes" value="{{ $order->internal_notes }}" placeholder="Ej: Seña recibida, retirar en mostrador..."
+                               class="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40">
                     </div>
                     <div class="sm:col-span-2">
                         <button type="submit" class="w-full rounded-xl gold-metallic-gradient py-2 text-xs font-extrabold uppercase text-black">Actualizar</button>

@@ -2,24 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminOrderController extends Controller
 {
-    public const STATUSES = [
-        'pending_whatsapp' => 'Nuevo (WhatsApp)',
-        'Nuevo' => 'Nuevo',
-        'En preparación' => 'En preparación',
-        'Listo' => 'Listo',
-        'Entregado' => 'Entregado',
-        'Cancelado' => 'Cancelado',
-    ];
-
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Order::class);
@@ -33,7 +26,7 @@ class AdminOrderController extends Controller
 
         return view('admin.orders.index', [
             'orders' => $orders,
-            'statuses' => self::STATUSES,
+            'statuses' => OrderStatus::labels(),
             'currentStatus' => $status,
         ]);
     }
@@ -43,7 +36,7 @@ class AdminOrderController extends Controller
         Gate::authorize('update', $order);
 
         $validated = $request->validate([
-            'status' => ['required', 'in:pending_whatsapp,Nuevo,En preparación,Listo,Entregado,Cancelado'],
+            'status' => ['required', Rule::enum(OrderStatus::class)],
             'internal_notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
