@@ -67,6 +67,20 @@
 
         <livewire:cart-drawer />
 
+    {{-- Botón Flotante de WhatsApp Contextual --}}
+    <a
+        href="https://wa.me/5493704825728?text={{ rawurlencode('Hola Mia Motorepuestos! Estoy viendo la tienda web y necesito consultar por un repuesto.') }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chatear por WhatsApp con Mia Motorepuestos"
+        class="fixed bottom-5 right-4 z-30 inline-flex min-h-[48px] min-w-[48px] items-center gap-2.5 rounded-full border border-emerald-400/50 bg-emerald-600/95 px-3.5 py-3 text-sm font-bold text-white shadow-xl shadow-emerald-950/60 backdrop-blur-md transition hover:scale-105 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:bottom-6 sm:right-6 sm:px-5"
+    >
+        <svg class="h-6 w-6 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1s.516.234.594.359c.078.125.078.734-.172 1.438z"/>
+        </svg>
+        <span class="hidden sm:inline">WhatsApp Directo</span>
+    </a>
+
         <footer id="contacto" class="border-t border-zinc-800/80 bg-graphite/90 backdrop-blur-md pt-14 pb-10">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid gap-10 md:grid-cols-4">

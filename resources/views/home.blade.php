@@ -59,7 +59,63 @@
                     Potencia, precisión y stock real para tu moto. Venta <strong class="text-white">Mayorista y Minorista</strong> con los mejores precios del mercado, de <strong class="text-amber-300">Lunes a Domingo de 7:30 a 21:00 hs</strong>.
                 </p>
 
-                <div class="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                {{-- Buscador Protagonista en el Hero --}}
+                <form
+                    x-data="{ heroQuery: '' }"
+                    x-on:submit.prevent="$dispatch('quick-search-updated', { term: heroQuery }); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })"
+                    class="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center"
+                    role="search"
+                    aria-label="Buscador principal de repuestos"
+                >
+                    <div class="relative flex-1">
+                        <label for="hero-search-input" class="sr-only">Buscá por repuesto, moto o código OEM</label>
+                        <input
+                            id="hero-search-input"
+                            type="search"
+                            x-model="heroQuery"
+                            placeholder="Ej: Kit cilindro Wave 110, cadena 428H, Motul..."
+                            class="min-h-[48px] w-full rounded-xl border border-zinc-600/80 bg-obsidian/85 py-3 pl-11 pr-4 text-sm text-white placeholder-zinc-400 backdrop-blur-md focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                        >
+                        <svg class="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <button
+                        type="submit"
+                        class="min-h-[48px] shrink-0 rounded-xl gold-metallic-gradient px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-black shadow-lg shadow-amber-500/25 hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    >
+                        Buscar Repuesto
+                    </button>
+                </form>
+
+                {{-- Accesos rápidos por Marca / Cilindrada / Categoría --}}
+                <div class="mt-4 flex flex-wrap items-center gap-2" aria-label="Accesos rápidos de búsqueda">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-chrome-400">Rápido:</span>
+                    <button type="button" x-data x-on:click="$dispatch('quick-brand', { brandSlug: 'honda' }); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })"
+                            class="min-h-[34px] rounded-lg border border-zinc-700/80 bg-black/60 px-3 py-1 text-xs font-semibold text-chrome-200 backdrop-blur hover:border-amber-400 hover:text-amber-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        Honda
+                    </button>
+                    <button type="button" x-data x-on:click="$dispatch('quick-brand', { brandSlug: 'yamaha' }); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })"
+                            class="min-h-[34px] rounded-lg border border-zinc-700/80 bg-black/60 px-3 py-1 text-xs font-semibold text-chrome-200 backdrop-blur hover:border-amber-400 hover:text-amber-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        Yamaha
+                    </button>
+                    <button type="button" x-data x-on:click="$dispatch('quick-cc', { cc: 110 }); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })"
+                            class="min-h-[34px] rounded-lg border border-zinc-700/80 bg-black/60 px-3 py-1 text-xs font-semibold text-chrome-200 backdrop-blur hover:border-amber-400 hover:text-amber-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        110cc
+                    </button>
+                    <button type="button" x-data x-on:click="$dispatch('quick-cc', { cc: 150 }); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })"
+                            class="min-h-[34px] rounded-lg border border-zinc-700/80 bg-black/60 px-3 py-1 text-xs font-semibold text-chrome-200 backdrop-blur hover:border-amber-400 hover:text-amber-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                        150cc
+                    </button>
+                    @if(!empty($categories[0]))
+                        <button type="button" x-data x-on:click="$dispatch('select-category', { categoryId: {{ $categories[0]['id'] }} }); document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })"
+                                class="min-h-[34px] rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur hover:bg-amber-500/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                            {{ $categories[0]['name'] }}
+                        </button>
+                    @endif
+                </div>
+
+                <div class="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                     <a href="#catalogo"
                        class="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl gold-metallic-gradient px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider text-black shadow-xl shadow-amber-500/25 hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:w-auto">
                         Explorar Catálogo

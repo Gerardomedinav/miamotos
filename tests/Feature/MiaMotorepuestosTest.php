@@ -59,6 +59,14 @@ class MiaMotorepuestosTest extends TestCase
         Livewire::test(CatalogExplorer::class)
             ->set('search', 'Wave')
             ->assertSee('Kit Cilindro Completo Honda Wave 110S');
+
+        Livewire::test(CatalogExplorer::class)
+            ->dispatch('quick-brand', brandSlug: 'yamaha')
+            ->assertSee('Cubierta Pirelli Super City 90/90-18 Tubeless');
+
+        Livewire::test(CatalogExplorer::class)
+            ->dispatch('quick-cc', cc: 200)
+            ->assertSee('Kit Embrague Completo Bajaj Rouser NS200');
     }
 
     public function test_cart_drawer_generates_whatsapp_order(): void

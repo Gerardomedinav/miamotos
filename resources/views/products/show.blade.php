@@ -46,7 +46,7 @@
             <div class="grid gap-8 md:grid-cols-12">
                 <div class="md:col-span-5 flex min-h-[240px] items-center justify-center rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-obsidian to-purple-950/30 p-6">
                     @if($product->image_path)
-                        <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}" class="max-h-72 w-full rounded-xl object-contain">
+                        <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}" loading="lazy" class="max-h-72 w-full rounded-xl object-contain">
                     @else
                         <div class="text-center">
                             <span class="block font-display text-4xl font-extrabold tracking-widest text-zinc-700">{{ $product->sku }}</span>

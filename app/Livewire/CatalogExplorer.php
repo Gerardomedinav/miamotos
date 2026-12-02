@@ -72,6 +72,26 @@ class CatalogExplorer extends Component
         $this->resetPage();
     }
 
+    #[On('quick-brand')]
+    public function selectQuickBrand(string $brandSlug): void
+    {
+        $brand = Brand::active()->where('slug', $brandSlug)->first();
+        if ($brand) {
+            $this->brandId = $brand->id;
+            $this->bikeModelId = null;
+            $this->resetPage();
+        }
+    }
+
+    #[On('quick-cc')]
+    public function selectQuickCc(int $cc): void
+    {
+        if ($cc >= 50 && $cc <= 2000) {
+            $this->displacementCc = $this->displacementCc === $cc ? null : $cc;
+            $this->resetPage();
+        }
+    }
+
     public function updatedBrandId(): void
     {
         $this->bikeModelId = null;
