@@ -1,5 +1,41 @@
 @extends('layouts.app')
 
+@push('head')
+@php
+    $storeSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'AutoPartsStore',
+        'name' => 'Mia Motorepuestos',
+        'alternateName' => '@mia_motorepuestos.23',
+        'url' => url('/'),
+        'image' => asset('images/hero-poster.jpg'),
+        'description' => 'Tienda de repuestos de motos con venta Mayorista y Minorista. Repuestos originales y alternativos para Honda, Yamaha, Motomel, Zanella y Bajaj.',
+        'priceRange' => '$$',
+        'currenciesAccepted' => 'ARS',
+        'openingHours' => 'Mo-Su 07:30-21:00',
+        'telephone' => '+54-9-370-482-5728',
+        'sameAs' => [
+            'https://instagram.com/mia_motorepuestos.23',
+        ],
+        'contactPoint' => [
+            [
+                '@type' => 'ContactPoint',
+                'telephone' => '+54-9-370-482-5728',
+                'contactType' => 'sales',
+                'availableLanguage' => 'Spanish',
+            ],
+            [
+                '@type' => 'ContactPoint',
+                'telephone' => '+54-9-370-545-4022',
+                'contactType' => 'sales',
+                'availableLanguage' => 'Spanish',
+            ],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($storeSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endpush
+
 @section('content')
     {{-- 1. HERO SECTION CINEMÁTICO (Transparente sobre la bailarina cósmica de fondo) --}}
     <section id="hero-section" class="relative flex min-h-[82dvh] sm:min-h-[88dvh] items-center overflow-hidden">

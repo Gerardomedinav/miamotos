@@ -3,8 +3,28 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Mia Motorepuestos (@mia_motorepuestos.23) — Repuestos de motos Mayorista y Minorista. Abierto de Lunes a Domingo de 7:30 a 21:00 hs.">
-    <title>{{ $title ?? 'Mia Motorepuestos | Mayorista y Minorista' }}</title>
+    <meta name="description" content="@yield('meta_description', 'Mia Motorepuestos (@mia_motorepuestos.23) — Repuestos de motos Mayorista y Minorista en Argentina. Honda, Yamaha, Motomel, Zanella, Bajaj. Abierto Lun a Dom de 7:30 a 21:00 hs.')">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+
+    {{-- Open Graph / WhatsApp / Instagram --}}
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="Mia Motorepuestos">
+    <meta property="og:title" content="@yield('title', 'Mia Motorepuestos | Mayorista y Minorista de Repuestos de Motos')">
+    <meta property="og:description" content="@yield('meta_description', 'Repuestos originales y alternativos para motos. Venta Mayorista y Minorista. Abierto Lun a Dom de 7:30 a 21:00 hs. Pedidos por WhatsApp.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/hero-poster.jpg'))">
+
+    {{-- Twitter Card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'Mia Motorepuestos | Mayorista y Minorista')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Repuestos de motos Mayorista y Minorista. Abierto Lun a Dom de 7:30 a 21:00 hs.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/hero-poster.jpg'))">
+
+    <title>@yield('title', 'Mia Motorepuestos | Mayorista y Minorista')</title>
+
+    @stack('head')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

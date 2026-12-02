@@ -191,7 +191,9 @@
                                             {{ $product->category->name }} @if($product->oem_code) • OEM {{ $product->oem_code }} @endif
                                         </p>
                                         <h3 class="mt-1 font-display text-xl font-bold leading-tight text-white">
-                                            {{ $product->name }}
+                                            <a href="{{ route('products.show', $product->slug) }}" class="hover:text-amber-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">
+                                                {{ $product->name }}
+                                            </a>
                                         </h3>
                                         <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-chrome-400">
                                             {{ $product->description }}

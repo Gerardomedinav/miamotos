@@ -28,9 +28,26 @@ class MiaMotorepuestosTest extends TestCase
         $response->assertStatus(200)
             ->assertSee('Mia')
             ->assertSee('Motorepuestos')
+            ->assertSee('AutoPartsStore', false)
+            ->assertSee('og:title', false)
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_seo_product_page_and_sitemap_work(): void
+    {
+        $product = Product::firstOrFail();
+
+        $this->get(route('products.show', $product->slug))
+            ->assertStatus(200)
+            ->assertSee($product->name)
+            ->assertSee('"@type":"Product"', false);
+
+        $this->get('/sitemap.xml')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee(route('products.show', $product->slug), false);
     }
 
     public function test_pricing_mode_switch_and_catalog_filtering(): void
