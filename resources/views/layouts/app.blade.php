@@ -135,6 +135,7 @@
                         <li><a href="#catalogo" class="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">Catálogo de Repuestos</a></li>
                         <li><a href="#categorias" class="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">Categorías Destacadas</a></li>
                         <li><a href="#mayoristas" class="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">Talleres y Mayoristas</a></li>
+                        <li><a href="{{ route('admin.login') }}" class="text-zinc-400 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded">Acceso Admin</a></li>
                         <li><span class="text-zinc-500">Garantía y cambios con ticket de compra</span></li>
                     </ul>
                 </div>
