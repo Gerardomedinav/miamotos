@@ -51,7 +51,11 @@
                     <span class="block mia-brand-subtitle">Repuestos</span>
                 </h1>
 
-                <p class="mt-4 text-sm leading-relaxed text-chrome-200 sm:mt-5 sm:text-lg">
+                <p class="mt-3 font-display text-lg font-bold uppercase tracking-wider text-amber-300 sm:text-xl">
+                    Tu moto en marcha, todos los días.
+                </p>
+
+                <p class="mt-2.5 text-sm leading-relaxed text-chrome-200 sm:text-lg">
                     Potencia, precisión y stock real para tu moto. Venta <strong class="text-white">Mayorista y Minorista</strong> con los mejores precios del mercado, de <strong class="text-amber-300">Lunes a Domingo de 7:30 a 21:00 hs</strong>.
                 </p>
 

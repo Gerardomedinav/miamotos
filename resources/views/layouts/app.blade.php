@@ -23,6 +23,7 @@
     <meta name="twitter:image" content="@yield('og_image', asset('images/hero-poster.jpg'))">
 
     <title>@yield('title', 'Mia Motorepuestos | Mayorista y Minorista')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     @stack('head')
 
