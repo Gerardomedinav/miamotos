@@ -81,8 +81,9 @@ Cuando se invoque este skill para auditar o cerrar una fase:
    - 🟡 **MEDIO** (código duplicado, falta de tipado, mejoras de modularidad)
    - 🟢 **BAJO** (estilo, naming, micro-optimizaciones)
    *Cada hallazgo debe incluir `archivo:línea`, impacto y corrección concreta.*
-3. **Verificación obligatoria (no cerrar sin pasar todo):**
-   - `php artisan test` → 100% en verde (incluyendo tests de autorización, validación, idempotencia y edge cases).
+3. **Verificación y Pruebas Obligatorias (NO cerrar ninguna tarea/fase sin pasar todo):**
+   - **Tests automáticos obligatorios (`php artisan test`):** 100% en verde; toda nueva funcionalidad, bugfix o endpoint requiere tests automatizados de autorización, validación, idempotencia y edge cases.
+   - **Auditoría del sistema obligatoria:** Ejecutar inspección de seguridad OWASP, N+1 (`preventLazyLoading`), responsividad multi-dispositivo y rendimiento antes de dar por terminado un módulo.
    - `./vendor/bin/pint --test` → Sin errores de estilo.
    - `npm run build` → Compilación limpia sin errores ni warnings críticos.
    - Actualizar `MEMORY.md` con las decisiones y mejoras aplicadas.

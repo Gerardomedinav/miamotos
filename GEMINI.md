@@ -19,7 +19,7 @@
 4. **Integridad de datos:** Folios únicos (`MIA-YYMMDD-XXXX`), `idempotency_key` en pedidos, `DB::transaction` + `lockForUpdate` al descontar stock, notas internas separadas del cliente.
 5. **Accesibilidad & Responsive:** WCAG 2.1 AA, áreas táctiles `>= 44px`, sin `overflow-x`, respetar `prefers-reduced-motion`.
 
-## Comandos DAME (Verificación Obligatoria)
-- Build producción: `npm run build`
-- Tests automáticos: `php artisan test`
-- Estilo de código: `vendor/bin/pint --test`
+## Comandos DAME (Tests y Auditoría Obligatorios en Cada Entrega)
+- **Tests automáticos (obligatorio 100% verde):** `php artisan test`
+- **Auditoría de estilo y arquitectura:** `vendor/bin/pint --test` + `.gemini/skills/laravel-master-architect.md`
+- **Build producción:** `npm run build`
