@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\CartDrawer;
 use App\Livewire\CatalogExplorer;
 use App\Livewire\StoreHeader;
+use App\Models\Order;
 use App\Models\Product;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -96,16 +97,16 @@ class MiaMotorepuestosTest extends TestCase
 
         $firstUrl = $component->get('whatsappUrl');
         $this->assertNotNull($firstUrl);
-        $this->assertSame(1, \App\Models\Order::count());
+        $this->assertSame(1, Order::count());
         $this->assertSame($initialStock - 1, $product->fresh()->stock);
 
         // Second click with same idempotencyKey must NOT create another order or deduct stock again
         $component->call('checkoutWhatsApp');
         $this->assertSame($firstUrl, $component->get('whatsappUrl'));
-        $this->assertSame(1, \App\Models\Order::count());
+        $this->assertSame(1, Order::count());
         $this->assertSame($initialStock - 1, $product->fresh()->stock);
 
-        $order = \App\Models\Order::firstOrFail();
+        $order = Order::firstOrFail();
         $this->assertGreaterThan(0, (float) $order->tax_amount);
         $this->assertEqualsWithDelta((float) $order->subtotal + (float) $order->tax_amount, (float) $order->total, 0.01);
     }
@@ -125,7 +126,7 @@ class MiaMotorepuestosTest extends TestCase
             ->assertSet('whatsappUrl', null)
             ->assertSet('stockError', fn (?string $err) => is_string($err) && str_contains($err, 'Stock insuficiente'));
 
-        $this->assertSame(0, \App\Models\Order::count());
+        $this->assertSame(0, Order::count());
         $this->assertSame(0, $product->fresh()->stock);
     }
 

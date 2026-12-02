@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\ApiKeyMiddleware;
+use App\Http\Middleware\EnsureAdminMiddleware;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,10 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
+        $middleware->append(SecurityHeadersMiddleware::class);
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureAdminMiddleware::class,
-            'api.key' => \App\Http\Middleware\ApiKeyMiddleware::class,
+            'admin' => EnsureAdminMiddleware::class,
+            'api.key' => ApiKeyMiddleware::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
     })
