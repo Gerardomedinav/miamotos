@@ -8,15 +8,15 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-obsidian text-chrome-200 font-sans antialiased">
+<body class="min-h-screen overflow-x-hidden bg-obsidian text-chrome-200 font-sans antialiased">
     <header class="border-b border-zinc-800 bg-graphite">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-6">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-6">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
                     <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg gold-metallic-gradient text-black font-display font-extrabold">MM</span>
                     <span class="font-display text-lg font-extrabold uppercase tracking-wider text-white">Panel Mia</span>
                 </a>
-                <nav class="flex items-center gap-4 text-sm">
+                <nav aria-label="Navegación de administración" class="flex flex-wrap items-center gap-3 text-xs sm:gap-4 sm:text-sm">
                     <a href="{{ route('admin.dashboard') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Métricas</a>
                     <a href="{{ route('admin.products.index') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.products.*') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Catálogo</a>
                     <a href="{{ route('admin.orders.index') }}" class="hover:text-amber-300 {{ request()->routeIs('admin.orders.*') ? 'text-amber-300 font-semibold' : 'text-chrome-400' }}">Pedidos</a>

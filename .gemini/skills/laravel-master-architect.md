@@ -63,6 +63,11 @@ Al auditar o escribir código, verificá obligatoriamente:
   - Todo `<input>` debe tener su `<label for="...">` asociado y mensajes de error vinculados con `aria-describedby`.
   - Actualizaciones dinámicas (carrito, resultados de búsqueda, alertas) deben usar `aria-live="polite"`.
 - **Contraste e Imágenes:** Relación de contraste mínima **4.5:1** en texto normal y **3:1** en texto grande/componentes UI. Todas las imágenes con `alt` descriptivo (o `alt=""` si son decorativas) y `loading="lazy"`.
+- **Responsividad 100% Multi-Dispositivo (Obligatorio):**
+  - **Móviles (`320px–639px`):** `overflow-x-hidden` en `body`, layout en columna única, tipografía fluida (`text-4xl`/`text-5xl` en Hero, `>= 14px` en lectura), botones CTAs `w-full sm:w-auto`, filtros/categorías colapsables y áreas táctiles `>= 44x44px`.
+  - **Tablets (`640px–1023px`):** Grillas `sm:grid-cols-2`, tablas con `overflow-x-auto` y drawers `max-w-md w-full`.
+  - **Desktop / Pantallas Grandes (`1024px+`):** Grillas `lg:grid-cols-4`/`xl:grid-cols-3`, sidebar visible (`lg:block`) y contenedor `max-w-7xl`.
+  - **Video/Parallax:** Usar `100dvh`/`inset-0` con `object-cover` (`object-[74%_center]` en móvil, `object-center` en `lg:`) y respetar `prefers-reduced-motion`.
 
 ---
 
