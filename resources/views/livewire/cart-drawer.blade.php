@@ -116,15 +116,31 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-zinc-800 pt-3">
-                    <span class="text-sm font-medium text-chrome-400">Subtotal estimado</span>
-                    <span class="font-display text-3xl font-extrabold gold-metallic-text">
-                        ${{ number_format($subtotal, 0, ',', '.') }}
-                    </span>
+                <div class="space-y-1.5 border-t border-zinc-800 pt-3">
+                    <div class="flex items-center justify-between text-xs text-chrome-400">
+                        <span>Subtotal</span>
+                        <span>${{ number_format($subtotal, 0, ',', '.') }}</span>
+                    </div>
+                    @if($taxEnabled && $taxAmount > 0)
+                        <div class="flex items-center justify-between text-xs text-chrome-400">
+                            <span>{{ $taxLabel }}</span>
+                            <span>${{ number_format($taxAmount, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-sm font-semibold text-white">Total estimado</span>
+                        <span class="font-display text-3xl font-extrabold gold-metallic-text">
+                            ${{ number_format($total, 0, ',', '.') }}
+                        </span>
+                    </div>
                 </div>
 
                 @if($rateLimitError)
                     <p class="text-xs font-medium text-rose-400">{{ $rateLimitError }}</p>
+                @endif
+
+                @if($stockError)
+                    <p class="text-xs font-medium text-rose-400">{{ $stockError }}</p>
                 @endif
 
                 <div class="space-y-2">

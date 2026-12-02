@@ -20,10 +20,14 @@ class BuildWhatsAppOrderMessageAction
         float $subtotal,
         string $lineKey = 'line1',
         ?string $orderNumber = null,
-        ?string $customerName = null
+        ?string $customerName = null,
+        float $taxAmount = 0.0,
+        ?float $total = null,
+        ?string $taxLabel = null
     ): string {
         $phone = self::WHATSAPP_LINES[$lineKey] ?? self::WHATSAPP_LINES['line1'];
         $modeLabel = $pricingMode === 'mayorista' ? 'MAYORISTA (Taller / Revendedor)' : 'MINORISTA';
+        $finalTotal = $total ?? ($subtotal + $taxAmount);
 
         $lines = [
             '🏍️ *NUEVO PEDIDO - MIA MOTOREPUESTOS*',
@@ -36,13 +40,20 @@ class BuildWhatsAppOrderMessageAction
 
         foreach ($items as $item) {
             $unit = number_format($item['unit_price'], 0, ',', '.');
-            $total = number_format($item['line_total'], 0, ',', '.');
-            $lines[] = "• {$item['quantity']}x {$item['name']} (SKU: {$item['sku']}) — \${$unit} c/u | Subtotal: \${$total}";
+            $lineTotal = number_format($item['line_total'], 0, ',', '.');
+            $lines[] = "• {$item['quantity']}x {$item['name']} (SKU: {$item['sku']}) — \${$unit} c/u | Subtotal: \${$lineTotal}";
         }
 
         $formattedSubtotal = number_format($subtotal, 0, ',', '.');
+        $formattedTotal = number_format($finalTotal, 0, ',', '.');
+
         $lines[] = '';
-        $lines[] = "💰 *TOTAL ESTIMADO: \${$formattedSubtotal}*";
+        $lines[] = "🧾 *Subtotal:* \${$formattedSubtotal}";
+        if ($taxAmount > 0) {
+            $label = $taxLabel ?: 'IVA';
+            $lines[] = "🏛️ *{$label}:* \$".number_format($taxAmount, 0, ',', '.');
+        }
+        $lines[] = "💰 *TOTAL: \${$formattedTotal}*";
         $lines[] = '📍 *Horario de atención:* Lun a Dom 7:30 a 21:00 hs';
 
         $message = implode("\n", array_filter($lines, fn ($line) => $line !== null));

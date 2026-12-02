@@ -1,24 +1,27 @@
 # MEMORY.md — Estado de Arquitectura y Sesiones
 
-## Estado Actual: FASE 1 COMPLETADA (2026-12-02)
-Sitio vivo de alta conversión completado con buscador protagonista en el Hero, accesos rápidos por marca/cilindrada/categoría, botón flotante de WhatsApp contextual y verificación DAME en verde.
+## Estado Actual: FASE 2 COMPLETADA (2026-12-02)
+Catálogo real, búsqueda inteligente, ficha de producto completa y carrito con checkout idempotente (`idempotency_key`) + descuento seguro de stock (`DB::transaction` + `lockForUpdate`) e IVA configurable.
 
 ## Decisiones Técnicas Clave
-- **Laravel 13 + Livewire 4:** Action Classes (`CalculatePriceAction`, `BuildWhatsAppOrderMessageAction`) + componentes (`StoreHeader`, `CatalogExplorer`, `CartDrawer`).
-- **Conversión en Hero (Fase 1):** Formulario Alpine en `home.blade.php` conectado vía `quick-search-updated`, `quick-brand`, `quick-cc` y `select-category` a `CatalogExplorer.php` con scroll suave hacia `#catalogo`.
-- **Caché compatible con Laravel 13:** `catalog:categories`, `catalog:brands` y `seo:sitemap` cachean arrays planos/strings por `serializable_classes => false`.
-- **Proxy/HTTPS & Branding:** `TrustProxies('*')`, `URL::forceScheme('https')` en hosts externos, `docs/BRAND_GUIDELINES.md`, `public/favicon.svg`, JSON-LD `AutoPartsStore` y `Product`, botón flotante WhatsApp contextual.
+- **Impuestos configurables (`config/store.php`):** `STORE_TAX_ENABLED`, `STORE_TAX_RATE` (`0.21`) y `STORE_TAX_LABEL` (`IVA (21%)`).
+- **Esquema Fase 2 (`2026_12_02_000001_add_phase2_fields_to_products_and_orders`):**
+  - `products.gallery` (JSON) para galería de imágenes.
+  - `orders.idempotency_key` (unique), `orders.tax_rate`, `orders.tax_amount`, `orders.total`, `orders.internal_notes`.
+- **Checkout Idempotente (`CartDrawer.php`):**
+  - Cada snapshot del carrito mantiene un `idempotencyKey` (`#[Locked]`) que rota solo al modificar ítems o modo de precios.
+  - `checkoutWhatsApp()` usa `DB::transaction()` + `lockForUpdate()` para validar stock, descontarlo atómicamente y evitar duplicados por doble clic o reintentos.
+- **Ficha SEO (`products/show.blade.php`):** Badge de stock real, galería, tabla de compatibilidades y CTA doble (Carrito + WhatsApp con SKU).
 
 ## Archivos y Endpoints Existentes
 - **Web:**
-  - `GET /` → `home.blade.php` (Hero + Buscador/Accesos Rápidos + Categorías + `CatalogExplorer`)
-  - `GET /repuestos/{product:slug}` → `products/show.blade.php` (Ficha SEO con `loading="lazy"`)
+  - `GET /` → `home.blade.php`
+  - `GET /repuestos/{product:slug}` → `products/show.blade.php`
   - `GET /sitemap.xml` → `seo/sitemap.blade.php`
-- **Skills locales:** `.gemini/skills/ui-motorsport.md`, `.gemini/skills/qa-checklist.md`.
 
-## Próximo Paso: FASE 2 — Catálogo Real, Búsqueda Inteligente y Carrito Idempotente
-Plan técnico aprobado para Fase 2:
-1. Migración para `products.gallery` (JSON) e `orders.idempotency_key` (unique), `orders.tax_amount`, `orders.tax_rate`.
-2. Mejora de `products/show.blade.php` con badge de stock real, tabla de compatibilidades y CTA doble (Agregar al carrito / Pedir directo por WhatsApp con SKU).
-3. Checkout idempotente en `CartDrawer.php` con `DB::transaction()` + `lockForUpdate()` para descuento seguro de stock e impuestos configurables.
-4. Tests de concurrencia/idempotencia, filtros combinables y stock.
+## Próximo Paso: FASE 3 — Backoffice del Cliente
+Plan técnico aprobado para Fase 3:
+1. Migración de `users.role` (`admin` / `customer`), Policies (`ProductPolicy`, `OrderPolicy`), login con `RateLimiter` anti fuerza bruta.
+2. Panel `/admin` limpio y protegido: CRUD de catálogo + subida de fotos + edición rápida precio/stock + importador masivo CSV.
+3. Gestión de pedidos (folio único, estados `Nuevo`, `En preparación`, `Listo`, `Entregado`, `Cancelado`, `internal_notes` separadas del comprobante imprimible/PDF) y métricas reales (stock bajo, pedidos del día/semana).
+4. Tests de autorización (cliente bloqueado en `/admin`), CRUD, CSV y rate limiting.

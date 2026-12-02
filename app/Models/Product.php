@@ -22,6 +22,7 @@ class Product extends Model
         'wholesale_min_qty',
         'stock',
         'image_path',
+        'gallery',
         'is_featured',
         'is_active',
     ];
@@ -33,6 +34,7 @@ class Product extends Model
             'wholesale_price' => 'decimal:2',
             'wholesale_min_qty' => 'integer',
             'stock' => 'integer',
+            'gallery' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
         ];
