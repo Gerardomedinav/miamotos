@@ -12,6 +12,7 @@
 - **Fondo animado:** `public/media/mia-hero.webm` (bailarina + moto) con `object-[74%_center]` en móvil y `object-center` en desktop, parallax GSAP y `<canvas>` de destellos.
 
 ## Reglas Permanentes
+0. **Súper Skill Obligatorio:** Para toda tarea de arquitectura, refactorización o auditoría, leer y aplicar obligatoriamente `.gemini/skills/laravel-master-architect.md`.
 1. **Plan Mode:** Planificar antes de editar en cada fase.
 2. **Seguridad OWASP:** Usar `#[Locked]` en IDs/precios de Livewire, `#[Validate]` en inputs, `RateLimiter` en búsquedas/login/pedidos, `{{ }}` en Blade (nunca `{!! !!}` con input de usuario), `SecurityHeadersMiddleware` activo.
 3. **Caché segura:** Laravel 13 usa `serializable_classes => false`; cachear siempre arrays planos (`->toArray()`), nunca Modelos Eloquent.
